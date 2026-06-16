@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  scheduler/com.user.sso-vix-brain.plist
+  ======================================
+  macOS launchd job: runs the BRAIN every weekday at 9:45am Eastern.
+
+  Why 9:45am ET: the strategy uses the PRIOR day's official VIX close (already
+  final), so we don't need to wait for today's close. Running shortly after the
+  market opens (9:30 ET) lets the hands place the order during regular hours.
+  Adjust the Hour/Minute below to your machine's LOCAL timezone -- launchd uses
+  local time, not Eastern. (If your Mac is on Pacific, 9:45 ET = 6:45 local.)
+
+  INSTALL (Claude Code will do this for you, or manually):
+    1. Edit the paths below to your real repo + python.
+    2. cp scheduler/com.user.sso-vix-brain.plist ~/Library/LaunchAgents/
+    3. launchctl load ~/Library/LaunchAgents/com.user.sso-vix-brain.plist
+    4. Test now: launchctl start com.user.sso-vix-brain
+  UNINSTALL:
+    launchctl unload ~/Library/LaunchAgents/com.user.sso-vix-brain.plist
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.user.sso-vix-brain</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <!-- EDIT: absolute path to your python (the venv python if you use one) -->
+        <string>/usr/bin/python3</string>
+        <!-- EDIT: absolute path to brain.py in your repo -->
+        <string>/Users/CHANGEME/Dev/agentic-trading/agents/sso-vix-bonus/brain.py</string>
+    </array>
+
+    <!-- Run weekdays. launchd has no native "weekdays only", so we list Mon-Fri.
+         Weekend runs would just write a no_action signal anyway, but this is tidier. -->
+    <key>StartCalendarInterval</key>
+    <array>
+        <dict><key>Weekday</key><integer>1</integer><key>Hour</key><integer>9</integer><key>Minute</key><integer>45</integer></dict>
+        <dict><key>Weekday</key><integer>2</integer><key>Hour</key><integer>9</integer><key>Minute</key><integer>45</integer></dict>
+        <dict><key>Weekday</key><integer>3</integer><key>Hour</key><integer>9</integer><key>Minute</key><integer>45</integer></dict>
+        <dict><key>Weekday</key><integer>4</integer><key>Hour</key><integer>9</integer><key>Minute</key><integer>45</integer></dict>
+        <dict><key>Weekday</key><integer>5</integer><key>Hour</key><integer>9</integer><key>Minute</key><integer>45</integer></dict>
+    </array>
+
+    <!-- Capture stdout/stderr for debugging. EDIT paths. -->
+    <key>StandardOutPath</key>
+    <string>/Users/CHANGEME/Dev/agentic-trading/agents/sso-vix-bonus/logs/launchd.out.log</string>
+    <key>StandardErrorPath</key>
+    <string>/Users/CHANGEME/Dev/agentic-trading/agents/sso-vix-bonus/logs/launchd.err.log</string>
+
+    <key>RunAtLoad</key>
+    <false/>
+</dict>
+</plist>

@@ -1,0 +1,18 @@
+# Runtime state — never commit account activity or signals
+agents/*/signals/*
+agents/*/logs/*
+!agents/*/signals/.gitkeep
+!agents/*/logs/.gitkeep
+**/run_state.json
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/

@@ -1,0 +1,36 @@
+# agents/sso-vix-bonus/config.yaml
+# ---------------------------------
+# Configuration for the SSO VIX-bonus agentic strategy (balanced split).
+# This is DATA, not code -- tweak thresholds here without touching brain.py.
+#
+# Strategy (buy-only, learning-oriented, small sleeve):
+#   * Buy $3 of SSO every trading day (base DCA).
+#   * On any day VIX closed >= 28, buy an extra $250 of SSO (the fear bonus).
+#   * Self-funded sleeve: ~$2,000 seed + $100/month, capped at the Robinhood
+#     Agentic account level (the real guardrail).
+#
+# REMINDER: SSO is a 2x leveraged ETF. This was stress-tested and is sized as a
+# small, bounded learning experiment, NOT a core holding. See README.
+
+agent_name: "sso-vix-bonus"
+symbol: "SSO"
+
+# --- strategy parameters (the balanced split you chose) ---
+daily_amount: 3.0          # base DCA dollars, every trading day
+bonus_amount: 250.0        # extra dollars when VIX trigger fires
+vix_threshold: 28.0        # VIX close >= this fires the bonus
+
+# --- guardrails ---
+max_single_order: 500.0    # hard cap on any one day's total buy (typo guard)
+# The agent (hands) must verify real account cash before buying; if the sleeve
+# cannot afford the order, it SKIPS rather than partial-fills. The brain only
+# proposes; the hands confirm affordability against the live balance.
+
+# --- behavior notes for the hands (Claude Code) ---
+order_type: "market"       # simple market buy for a tiny fractional order
+require_confirmation: false # fully autonomous, per your choice -- guardrails compensate
+notes: >
+  Fully autonomous execution was chosen deliberately. The blast radius is capped
+  by the isolated Agentic account balance. The hands must still: (1) refuse to act
+  on a non-pending or stale signal, (2) verify cash before buying, (3) never place
+  more than one order per trade_date, (4) log the order reference back into the signal.
